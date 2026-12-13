@@ -61,7 +61,9 @@ export default function DataMiningLabPage() {
     setLoading(true);
     api
       .getAnalytics()
-      .then(setData)
+      .then((res) => {
+        if (res?.summary) setData(res);
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   };

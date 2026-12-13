@@ -1,6 +1,10 @@
 import type { AnalyticsData, Complaint, HealthData, PredictionResult } from '../types';
 
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const DEFAULT_PROD_API = 'https://portal-backend-ik0j.onrender.com';
+const API_BASE = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? DEFAULT_PROD_API : '')
+).replace(/\/+$/, '');
 const ADMIN_TOKEN_KEY = 'pcp_admin_token';
 
 export function getStoredAdminToken(): string | null {
@@ -30,7 +34,13 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
     },
     ...options,
   });
-  const data = await res.json().catch(() => ({}));
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(`API returned unexpected response (${res.status}). Check VITE_API_URL.`);
+  }
+  const data = await res.json().catch(() => {
+    throw new Error('Invalid JSON response from API.');
+  });
   if (!res.ok) {
     throw new Error(data.error || `Request failed (${res.status})`);
   }

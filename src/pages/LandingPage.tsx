@@ -59,8 +59,8 @@ export default function LandingPage() {
   useEffect(() => {
     Promise.all([api.getAnalytics(), api.getComplaints({ limit: 6 })])
       .then(([ana, list]) => {
-        setAnalytics(ana);
-        setRecentComplaints(list.complaints);
+        if (ana?.summary) setAnalytics(ana);
+        if (Array.isArray(list?.complaints)) setRecentComplaints(list.complaints);
       })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -158,17 +158,17 @@ export default function LandingPage() {
                   <div className="rounded-xl bg-slate-950/25 border border-white/10 p-4">
                     <div className="text-xs text-emerald-200/80">Complaints Analyzed</div>
                     <div className="font-display text-2xl font-extrabold mt-1">
-                      {loading ? '...' : analytics?.summary.total ?? 0}
+                      {loading ? '...' : analytics?.summary?.total ?? 0}
                     </div>
                     <div className="text-[11px] text-emerald-300 mt-1">Across 7 Regions</div>
                   </div>
                   <div className="rounded-xl bg-slate-950/25 border border-white/10 p-4">
                     <div className="text-xs text-emerald-200/80">Resolution Rate</div>
                     <div className="font-display text-2xl font-extrabold mt-1">
-                      {loading ? '...' : `${analytics?.summary.resolutionRate ?? 0}%`}
+                      {loading ? '...' : `${analytics?.summary?.resolutionRate ?? 0}%`}
                     </div>
                     <div className="text-[11px] text-emerald-300 mt-1">
-                      {analytics?.summary.resolved ?? 0} Resolved Cases
+                      {analytics?.summary?.resolved ?? 0} Resolved Cases
                     </div>
                   </div>
                   <div className="rounded-xl bg-slate-950/25 border border-white/10 p-4">
@@ -176,17 +176,17 @@ export default function LandingPage() {
                     <div className="font-display text-2xl font-extrabold mt-1 text-emerald-300">
                       {loading
                         ? '...'
-                        : `${analytics?.modelEvaluation?.classifier.accuracy ?? 0}%`}
+                        : `${analytics?.modelEvaluation?.classifier?.accuracy ?? 0}%`}
                     </div>
                     <div className="text-[11px] text-emerald-200/80 mt-1">80/20 Holdout Test</div>
                   </div>
                   <div className="rounded-xl bg-slate-950/25 border border-white/10 p-4">
                     <div className="text-xs text-emerald-200/80">Avg Resolution Time</div>
                     <div className="font-display text-2xl font-extrabold mt-1">
-                      {loading ? '...' : `${analytics?.summary.avgResolutionDays ?? 0}d`}
+                      {loading ? '...' : `${analytics?.summary?.avgResolutionDays ?? 0}d`}
                     </div>
                     <div className="text-[11px] text-emerald-200/80 mt-1">
-                      MAE: ±{analytics?.modelEvaluation?.regressor.mae ?? 0} days
+                      MAE: ±{analytics?.modelEvaluation?.regressor?.mae ?? 0} days
                     </div>
                   </div>
                 </div>
